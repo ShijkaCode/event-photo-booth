@@ -1,0 +1,12 @@
+{
+  "name": "photo-booth-server",
+  "version": "1.0.0",
+  "description": "Real-time server for the photo booth app.",
+  "main": "server.js",
+  "dependencies": {
+    "csv-parse": "^6.1.0",
+    "csv-stringify": "^6.6.0",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

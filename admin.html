@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎛️ Admin Panel - Winter Party Photo Booth</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" onload="enableQRButton()"></script>
+    <style>
+        :root {
+            --pixel-blue: #4a90d9;
+            --pixel-dark-blue: #1a3a5c;
+            --pixel-white: #f0f8ff;
+            --pixel-gold: #ffd700;
+            --pixel-red: #e74c3c;
+            --pixel-green: #27ae60;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background: linear-gradient(180deg, #0a1628 0%, #1a3a5c 100%);
+            min-height: 100vh;
+            color: var(--pixel-white);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--pixel-gold);
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 0 var(--pixel-dark-blue);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.4);
+            border: 4px solid var(--pixel-white);
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 3rem;
+            color: var(--pixel-gold);
+        }
+
+        .stat-label {
+            font-size: 1.5rem;
+            margin-top: 10px;
+            color: var(--pixel-white);
+        }
+
+        .section {
+            background: rgba(0,0,0,0.4);
+            border: 4px solid var(--pixel-white);
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            background: var(--pixel-dark-blue);
+            padding: 15px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            color: var(--pixel-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-body {
+            padding: 20px;
+        }
+
+        .btn {
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            background: var(--pixel-green);
+            color: white;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: -2px -2px 0 0 rgba(0,0,0,0.3);
+        }
+
+        .btn.red { background: var(--pixel-red); }
+        .btn.blue { background: var(--pixel-blue); }
+        .btn.gold { background: var(--pixel-gold); color: var(--pixel-dark-blue); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.3rem;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        th {
+            background: var(--pixel-dark-blue);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            color: var(--pixel-gold);
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            padding: 10px 15px;
+            background: var(--pixel-dark-blue);
+            border: 3px solid var(--pixel-white);
+            color: var(--pixel-white);
+            flex: 1;
+            min-width: 150px;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .photo-item {
+            background: var(--pixel-dark-blue);
+            border: 3px solid var(--pixel-white);
+            padding: 10px;
+            position: relative;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .photo-item .info {
+            padding: 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .photo-item .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--pixel-red);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 1rem;
+            margin: 2px;
+        }
+
+        .badge.team { background: var(--pixel-blue); }
+        .badge.count { background: var(--pixel-green); }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: var(--pixel-dark-blue);
+            border: 3px solid var(--pixel-white);
+            border-bottom: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: rgba(0,0,0,0.4);
+            color: var(--pixel-gold);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 20px;
+            display: inline-block;
+            margin: 20px;
+        }
+
+        .qr-url {
+            font-size: 1.5rem;
+            color: var(--pixel-gold);
+            word-break: break-all;
+        }
+
+        .export-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border: 3px solid;
+        }
+
+        .alert.success {
+            background: rgba(39, 174, 96, 0.3);
+            border-color: var(--pixel-green);
+        }
+
+        .alert.error {
+            background: rgba(231, 76, 60, 0.3);
+            border-color: var(--pixel-red);
+        }
+
+        #alertContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .team-colors {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .team-tag {
+            padding: 5px 15px;
+            background: var(--pixel-blue);
+            border-radius: 3px;
+            font-size: 1.1rem;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #0a1628 0%, #1a3a5c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: rgba(0,0,0,0.6);
+            border: 4px solid var(--pixel-gold);
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(255,215,0,0.3);
+        }
+
+        .login-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--pixel-gold);
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 0 var(--pixel-dark-blue);
+        }
+
+        .login-icon {
+            text-align: center;
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .login-input {
+            width: 100%;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            padding: 12px 15px;
+            background: var(--pixel-dark-blue);
+            border: 3px solid var(--pixel-white);
+            color: var(--pixel-white);
+            margin-bottom: 15px;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--pixel-gold);
+        }
+
+        .login-btn {
+            width: 100%;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            padding: 12px 20px;
+            background: var(--pixel-green);
+            color: white;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translate(2px, 2px);
+        }
+
+        .login-error {
+            background: rgba(231, 76, 60, 0.3);
+            border: 2px solid var(--pixel-red);
+            padding: 10px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .admin-container {
+            display: none;
+        }
+
+        .admin-container.authenticated {
+            display: block;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+            padding: 8px 15px;
+            background: var(--pixel-red);
+            color: white;
+            border: 3px solid white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-icon">🔐</div>
+            <div class="login-title">ADMIN LOGIN</div>
+            <form onsubmit="login(event)">
+                <input type="text" class="login-input" id="loginUsername" placeholder="Username" autocomplete="username" required>
+                <input type="password" class="login-input" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+                <button type="submit" class="login-btn">🔓 LOGIN</button>
+            </form>
+            <div class="login-error" id="loginError">
+                ❌ Invalid username or password!
+            </div>
+        </div>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <button class="logout-btn" id="logoutBtn" onclick="logout()" style="display: none;">🚪 LOGOUT</button>
+
+    <div class="admin-container" id="adminContainer">
+        <div class="container">
+            <h1>🎛️ ADMIN PANEL - WINTER PARTY</h1>
+
+        <!-- Dashboard Stats -->
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="stat-number" id="totalPhotos">0</div>
+                <div class="stat-label">📸 Total Photos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activePhotos">0</div>
+                <div class="stat-label">🖼️ On Display</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalEmployees">0</div>
+                <div class="stat-label">👥 Employees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="participationRate">0%</div>
+                <div class="stat-label">📊 Participation</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('employees')">👥 Employees</div>
+            <div class="tab" onclick="showTab('photos')">📸 Photos</div>
+            <div class="tab" onclick="showTab('qrcode')">📱 QR Code</div>
+            <div class="tab" onclick="showTab('settings')">⚙️ Settings</div>
+        </div>
+
+        <!-- Employees Tab -->
+        <div class="tab-content active" id="tab-employees">
+            <div class="section">
+                <div class="section-header">
+                    <span>👥 EMPLOYEE MANAGEMENT</span>
+                    <div>
+                        <button class="btn gold" onclick="exportEmployees()">📥 Export CSV</button>
+                        <button class="btn blue" onclick="document.getElementById('importFile').click()">📤 Import CSV</button>
+                        <input type="file" id="importFile" accept=".csv" style="display:none" onchange="importEmployees(this)">
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="input-row">
+                        <input type="text" id="empName" placeholder="Employee Name">
+                        <input type="text" id="empDepartment" placeholder="Department Name" list="departmentList">
+                        <datalist id="departmentList"></datalist>
+                        <select id="empAvatar">
+                            <option value="👩‍💻">👩‍💻 Dev</option>
+                            <option value="👨‍💻">👨‍💻 Dev</option>
+                            <option value="👩‍🎨">👩‍🎨 Designer</option>
+                            <option value="👨‍🎨">👨‍🎨 Designer</option>
+                            <option value="👩‍💼">👩‍💼 Business</option>
+                            <option value="👨‍💼">👨‍💼 Business</option>
+                            <option value="🧑‍💼">🧑‍💼 Other</option>
+                        </select>
+                        <button class="btn" onclick="addEmployee()">➕ Add</button>
+                    </div>
+
+                    <div class="team-colors" id="teamTags"></div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Avatar</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Photos</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Photos Tab -->
+        <div class="tab-content" id="tab-photos">
+            <div class="section">
+                <div class="section-header">
+                    <span>📸 PHOTO MANAGEMENT</span>
+                    <div>
+                        <button class="btn red" onclick="clearAllPhotos()">🗑️ Clear All</button>
+                        <button class="btn gold" onclick="downloadAllPhotos()">📥 Download All</button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="photo-grid" id="photoGrid">
+                        <p style="grid-column: 1/-1; text-align: center; color: rgba(255,255,255,0.5);">
+                            No photos yet...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR Code Tab -->
+        <div class="tab-content" id="tab-qrcode">
+            <div class="section">
+                <div class="section-header">
+                    <span>📱 QR CODE FOR JOINING</span>
+                </div>
+                <div class="section-body">
+                    <div class="qr-container">
+                        <p style="font-size: 1.5rem; margin-bottom: 20px;">
+                            Upload the QR code image to display on the screen.
+                        </p>
+                        
+                        <div class="input-row" style="justify-content: center; flex-direction: column; align-items: center; gap: 20px;">
+                            <input type="file" id="qrFileInput" accept="image/png, image/jpeg" style="max-width: 500px; padding: 10px; background: rgba(255,255,255,0.1);">
+                            <button class="btn gold" onclick="uploadQR()">📤 Upload & Save QR</button>
+                        </div>
+
+                        <div class="qr-code" id="qrCode">
+                            <img id="currentQrImg" src="" alt="Current QR Code" style="width: 200px; height: 200px; display: none; object-fit: contain;">
+                            <div id="qrPlaceholder" style="width: 200px; height: 200px; background: #ddd; display: flex; align-items: center; justify-content: center; color: #333;">
+                                No QR Set
+                            </div>
+                        </div>
+
+                        <div class="qr-url" id="qrUrl"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="tab-settings">
+            <div class="section">
+                <div class="section-header">
+                    <span>⚙️ EVENT SETTINGS</span>
+                </div>
+                <div class="section-body">
+                    <div class="input-row">
+                        <label style="min-width: 200px;">Photo Display Time (minutes):</label>
+                        <input type="number" id="displayTime" value="10" min="1" max="60" style="max-width: 100px;">
+                        <button class="btn" onclick="saveSettings()">💾 Save</button>
+                    </div>
+
+                    <div class="input-row">
+                        <label style="min-width: 200px;">Required Photos per Person:</label>
+                        <input type="number" id="requiredPhotos" value="2" min="1" max="10" style="max-width: 100px;">
+                    </div>
+
+                    <div class="input-row">
+                        <label style="min-width: 200px;">Allow Same Team Photos:</label>
+                        <select id="allowSameTeam" style="max-width: 150px;">
+                            <option value="no">No (Ice Breaker Mode)</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <hr style="margin: 30px 0; border-color: rgba(255,255,255,0.2);">
+
+                    <h3 style="color: var(--pixel-gold); margin-bottom: 15px;">🔄 Reset Options</h3>
+                    
+                    <div class="export-section">
+                        <button class="btn red" onclick="resetEvent()">🔄 Reset Event (Keep Employees)</button>
+                        <button class="btn red" onclick="factoryReset()">⚠️ Factory Reset (Clear Everything)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div> <!-- Close container -->
+    </div> <!-- Close admin-container -->
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // ============================================
+        // AUTHENTICATION
+        // ============================================
+        const ADMIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'techadmin'
+        };
+
+        function checkAuth() {
+            const isAuthenticated = sessionStorage.getItem('adminAuth') === 'true';
+            if (isAuthenticated) {
+                showAdminPanel();
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                sessionStorage.setItem('adminAuth', 'true');
+                showAdminPanel();
+                errorDiv.classList.remove('show');
+            } else {
+                errorDiv.classList.add('show');
+                document.getElementById('loginPassword').value = '';
+                setTimeout(() => errorDiv.classList.remove('show'), 3000);
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('adminAuth');
+                showLoginScreen();
+            }
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('adminContainer').classList.remove('authenticated');
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminContainer').classList.add('authenticated');
+            document.getElementById('logoutBtn').style.display = 'block';
+            // Load data from Supabase when panel is shown
+            if (typeof loadInitialData === 'function') {
+                loadInitialData();
+            }
+        }
+
+        // Check authentication on page load
+        checkAuth();
+
+        function enableQRButton() {
+            const btn = document.getElementById('generateQrBtn');
+            if (btn) btn.disabled = false;
+        }
+    </script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        // ============================================
+        // DATA STATE
+        // ============================================
+        let EMPLOYEES = [];
+        let PHOTOS = [];
+        let SETTINGS = {};
+        const socket = io({
+            transports: ['websocket', 'polling']
+        });
+
+        // Connection debugging
+        socket.on('connect', () => {
+            console.log('✅ Socket.IO connected!', socket.id);
+        });
+
+        socket.on('connect_error', (error) => {
+            console.error('❌ Socket.IO connection error:', error);
+        });
+
+        socket.on('disconnect', (reason) => {
+            console.log('⚠️ Socket.IO disconnected:', reason);
+        });
+
+        // ============================================
+        // INITIALIZATION - Load from Supabase
+        // ============================================
+        async function loadInitialData() {
+            try {
+                EMPLOYEES = await supabaseClient.getEmployees();
+                PHOTOS = await supabaseClient.getPhotos();
+                SETTINGS = await supabaseClient.getSettings();
+
+                console.log('📦 Admin loaded from Supabase - Photos:', PHOTOS.length, 'Employees:', EMPLOYEES.length);
+
+                renderEmployeeTable();
+                renderPhotos();
+                applySettingsToForm();
+                updateStats();
+            } catch (err) {
+                console.error('Failed to load from Supabase:', err);
+                showAlert('Failed to load data from server', 'error');
+            }
+        }
+
+        // Load data when authenticated
+        document.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('adminAuth') === 'true') {
+                loadInitialData();
+            }
+        });
+
+        // ============================================
+        // SOCKET.IO LISTENERS (for real-time sync)
+        // ============================================
+        socket.on('photo-added', async (photo) => {
+            console.log('📸 Admin: New photo notification');
+            PHOTOS = await supabaseClient.getPhotos();
+            renderPhotos();
+            updateStats();
+        });
+
+        socket.on('photo-deleted', async (photoId) => {
+            console.log('Photo deleted notification');
+            PHOTOS = PHOTOS.filter(p => p.id !== photoId);
+            renderPhotos();
+            updateStats();
+        });
+
+        socket.on('event-reset', () => {
+            console.log('Event reset');
+            PHOTOS = [];
+            renderPhotos();
+            updateStats();
+        });
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            const tabIndex = ['employees', 'photos', 'qrcode', 'settings'].indexOf(tabName) + 1;
+            document.querySelector(`.tab:nth-child(${tabIndex})`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // ============================================
+        // EMPLOYEE MANAGEMENT
+        // ============================================
+        function renderEmployeeTable() {
+            const tbody = document.getElementById('employeeTable');
+            const photoCounts = {};
+
+            PHOTOS.forEach(photo => {
+                // Support both Supabase format (photographer_id/photographer_name) and old format
+                const id = photo.photographer_id || photo.photographer?.id;
+                const name = photo.photographer_name || photo.photographer?.name;
+                if (id) {
+                    photoCounts[id] = (photoCounts[id] || 0) + 1;
+                } else if (name) {
+                    // Fallback to name-based counting
+                    const emp = EMPLOYEES.find(e => e.name === name);
+                    if (emp) {
+                        photoCounts[emp.id] = (photoCounts[emp.id] || 0) + 1;
+                    }
+                }
+            });
+
+            tbody.innerHTML = EMPLOYEES.map(emp => `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td style="font-size: 1.8rem;">${emp.avatar || '👤'}</td>
+                    <td>${emp.name}</td>
+                    <td><span class="badge team">${emp.department || emp.team || 'N/A'}</span></td>
+                    <td><span class="badge count">${photoCounts[emp.id] || 0}</span></td>
+                    <td>
+                        <button class="btn red" onclick="deleteEmployee('${emp.id}')" style="padding: 5px 10px;">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('totalEmployees').textContent = EMPLOYEES.length;
+            updateTeamList();
+        }
+
+        async function addEmployee() {
+            const name = document.getElementById('empName').value.trim();
+            const department = document.getElementById('empDepartment').value.trim();
+            const avatar = document.getElementById('empAvatar').value;
+
+            if (!name || !department) {
+                showAlert('Please fill in name and department!', 'error');
+                return;
+            }
+
+            // Generate new ID based on existing IDs
+            let maxId = 0;
+            EMPLOYEES.forEach(e => {
+                const numId = parseInt(e.id.replace(/\D/g, ''));
+                if (numId > maxId) maxId = numId;
+            });
+            const newId = 'E' + (maxId + 1);
+
+            try {
+                await supabaseClient.addEmployee({ id: newId, name, department, avatar });
+                EMPLOYEES.push({ id: newId, name, department, avatar });
+                renderEmployeeTable();
+
+                document.getElementById('empName').value = '';
+                document.getElementById('empDepartment').value = '';
+                showAlert(`${name} added successfully!`, 'success');
+            } catch (err) {
+                console.error('Failed to add employee:', err);
+                showAlert('Failed to add employee', 'error');
+            }
+        }
+
+        async function deleteEmployee(id) {
+            if (confirm('Delete this employee?')) {
+                try {
+                    await supabaseClient.deleteEmployee(id);
+                    EMPLOYEES = EMPLOYEES.filter(e => e.id !== id);
+                    renderEmployeeTable();
+                    showAlert('Employee deleted!', 'success');
+                } catch (err) {
+                    console.error('Failed to delete employee:', err);
+                    showAlert('Failed to delete employee', 'error');
+                }
+            }
+        }
+
+        function updateTeamList() {
+            const departments = [...new Set(EMPLOYEES.map(e => e.department || e.team || 'Unknown'))];
+            document.getElementById('departmentList').innerHTML = departments.map(d => `<option value="${d}">`).join('');
+            document.getElementById('teamTags').innerHTML = departments.map(d =>
+                `<span class="team-tag">${d} (${EMPLOYEES.filter(e => (e.department || e.team) === d).length})</span>`
+            ).join('');
+        }
+
+        // ============================================
+        // IMPORT/EXPORT
+        // ============================================
+        function exportEmployees() {
+            const csv = 'id,name,department\n' +
+                EMPLOYEES.map(e => `${e.id},${e.name},${e.department || e.team || 'N/A'}`).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'employees.csv';
+            a.click();
+            showAlert('Employees exported!', 'success');
+        }
+
+        async function importEmployees(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const lines = e.target.result.split('\n').slice(1);
+                const newEmployees = [];
+
+                lines.forEach(line => {
+                    if (!line.trim()) return;
+                    const parts = line.split(',');
+                    if (parts && parts.length >= 3) {
+                        newEmployees.push({
+                            id: parts[0].trim(),
+                            name: parts[1].trim(),
+                            department: parts[2].trim(),
+                            avatar: '👤'
+                        });
+                    }
+                });
+
+                if (newEmployees.length > 0) {
+                    try {
+                        // Clear existing and add new
+                        await supabaseClient.deleteAllEmployees();
+                        await supabaseClient.addEmployeesBulk(newEmployees);
+                        EMPLOYEES = newEmployees;
+                        renderEmployeeTable();
+                        showAlert(`Imported ${newEmployees.length} employees!`, 'success');
+                    } catch (err) {
+                        console.error('Failed to import employees:', err);
+                        showAlert('Failed to import employees', 'error');
+                    }
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ============================================
+        // STATS
+        // ============================================
+        function updateStats() {
+            const now = Date.now();
+            const activePhotos = PHOTOS.filter(p => now < p.expiresAt);
+            
+            document.getElementById('totalPhotos').textContent = PHOTOS.length;
+            document.getElementById('activePhotos').textContent = activePhotos.length;
+            
+            const photographers = new Set(PHOTOS.map(p => p.photographer?.name).filter(Boolean));
+            const rate = EMPLOYEES.length > 0 ? Math.round((photographers.size / EMPLOYEES.length) * 100) : 0;
+            document.getElementById('participationRate').textContent = rate + '%';
+        }
+
+        // ============================================
+        // PHOTO MANAGEMENT
+        // ============================================
+        function renderPhotos() {
+            const grid = document.getElementById('photoGrid');
+
+            if (PHOTOS.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: rgba(255,255,255,0.5);">No photos yet...</p>';
+                return;
+            }
+
+            grid.innerHTML = PHOTOS.map(photo => {
+                const imageSrc = photo.image_path || photo.imageData || photo.imageUrl;
+                const photographerName = photo.photographer_name || photo.photographer?.name || 'Unknown';
+                const taggedNames = photo.tagged_employees?.map(e => e.name).join(', ') || '';
+                const timestamp = photo.created_at || photo.timestamp;
+
+                return `
+                    <div class="photo-item">
+                        <button class="delete-btn" onclick="deletePhoto('${photo.id}')">✕</button>
+                        <img src="${imageSrc}" alt="Photo" loading="lazy">
+                        <div class="info">
+                            <strong>📸${photographerName}</strong><br>
+                            <small>with ${taggedNames}</small><br>
+                            <small style="color: rgba(255,255,255,0.5);">${timestamp ? new Date(timestamp).toLocaleString() : ''}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function deletePhoto(id) {
+            if (confirm('Delete this photo?')) {
+                try {
+                    await supabaseClient.deletePhoto(id);
+                    PHOTOS = PHOTOS.filter(p => p.id !== id);
+                    renderPhotos();
+                    updateStats();
+                    socket.emit('delete-photo', id); // Notify other clients
+                    showAlert('Photo deleted!', 'success');
+                } catch (err) {
+                    console.error('Failed to delete photo:', err);
+                    showAlert('Failed to delete photo', 'error');
+                }
+            }
+        }
+
+        async function clearAllPhotos() {
+            if (confirm('Are you sure you want to delete ALL photos?')) {
+                try {
+                    await supabaseClient.deleteAllPhotos();
+                    PHOTOS = [];
+                    renderPhotos();
+                    updateStats();
+                    socket.emit('reset-event'); // Notify other clients
+                    showAlert('All photos cleared!', 'success');
+                } catch (err) {
+                    console.error('Failed to clear photos:', err);
+                    showAlert('Failed to clear photos', 'error');
+                }
+            }
+        }
+
+        function downloadAllPhotos() {
+            if (PHOTOS.length === 0) {
+                showAlert('No photos to download!', 'error');
+                return;
+            }
+            const data = JSON.stringify(PHOTOS, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'party-photos.json';
+            a.click();
+            showAlert(`Exported ${PHOTOS.length} photos!`, 'success');
+        }
+
+        // ============================================
+        // QR CODE
+        // ============================================
+        async function loadQrImage() {
+            try {
+                // Check for existing QR URL in settings
+                const settings = await supabaseClient.getSettings();
+                if (settings.qr_code_url) {
+                    const img = document.getElementById('currentQrImg');
+                    const placeholder = document.getElementById('qrPlaceholder');
+                    
+                    img.src = settings.qr_code_url;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                }
+            } catch (err) {
+                console.error('Failed to load QR image:', err);
+            }
+        }
+
+        // Add to loadInitialData
+        const originalLoadInitialData = loadInitialData;
+        loadInitialData = async function() {
+            await originalLoadInitialData();
+            loadQrImage();
+        };
+
+        async function uploadQR() {
+            const fileInput = document.getElementById('qrFileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showAlert('Please select a file first!', 'error');
+                return;
+            }
+
+            try {
+                // 1. Upload to Supabase Storage
+                // Use a consistent name or timestamped name. 
+                // Using timestamp ensures display screens pick up the change immediately (cache busting)
+                const filename = `qr_code_${Date.now()}.png`;
+                const publicUrl = await supabaseClient.uploadPhotoToStorage(file, filename);
+
+                // 2. Save URL to Settings
+                await supabaseClient.updateSetting('qr_code_url', publicUrl);
+
+                // 3. Update UI
+                const img = document.getElementById('currentQrImg');
+                const placeholder = document.getElementById('qrPlaceholder');
+                
+                img.src = publicUrl;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+
+                showAlert('QR Code uploaded and saved!', 'success');
+                
+                // Notify clients (optional, if you want immediate update without refresh)
+                socket.emit('update-settings', { qr_code_url: publicUrl });
+
+            } catch (error) {
+                console.error('QR upload error:', error);
+                showAlert('Failed to upload QR code: ' + error.message, 'error');
+            }
+        }
+
+        // ============================================
+        // SETTINGS
+        // ============================================
+        function applySettingsToForm() {
+            document.getElementById('displayTime').value = SETTINGS.display_time || SETTINGS.displayTime || 10;
+            document.getElementById('requiredPhotos').value = SETTINGS.required_photos || SETTINGS.requiredPhotos || 2;
+            document.getElementById('allowSameTeam').value = SETTINGS.allow_same_team || SETTINGS.allowSameTeam || 'no';
+        }
+
+        async function saveSettings() {
+            const displayTime = parseInt(document.getElementById('displayTime').value) || 10;
+            const requiredPhotos = parseInt(document.getElementById('requiredPhotos').value) || 2;
+            const allowSameTeam = document.getElementById('allowSameTeam').value;
+
+            try {
+                await supabaseClient.updateSetting('display_time', displayTime);
+                await supabaseClient.updateSetting('required_photos', requiredPhotos);
+                await supabaseClient.updateSetting('allow_same_team', allowSameTeam);
+
+                SETTINGS = { display_time: displayTime, required_photos: requiredPhotos, allow_same_team: allowSameTeam };
+                socket.emit('update-settings', { displayTime, requiredPhotos, allowSameTeam });
+                showAlert('Settings saved!', 'success');
+            } catch (err) {
+                console.error('Failed to save settings:', err);
+                showAlert('Failed to save settings', 'error');
+            }
+        }
+
+        async function resetEvent() {
+            if (confirm('This will clear all photos but keep employees. Continue?')) {
+                try {
+                    await supabaseClient.deleteAllPhotos();
+                    PHOTOS = [];
+                    renderPhotos();
+                    updateStats();
+                    socket.emit('reset-event');
+                    showAlert('Event reset!', 'success');
+                } catch (err) {
+                    console.error('Failed to reset event:', err);
+                    showAlert('Failed to reset event', 'error');
+                }
+            }
+        }
+
+        async function factoryReset() {
+            if (confirm('⚠️ This will delete EVERYTHING. Are you sure?')) {
+                if (confirm('This action cannot be undone. Final confirmation?')) {
+                    try {
+                        await supabaseClient.deleteAllPhotos();
+                        await supabaseClient.deleteAllEmployees();
+                        PHOTOS = [];
+                        EMPLOYEES = [];
+                        renderPhotos();
+                        renderEmployeeTable();
+                        updateStats();
+                        socket.emit('factory-reset');
+                        showAlert('Factory reset complete!', 'success');
+                    } catch (err) {
+                        console.error('Failed to factory reset:', err);
+                        showAlert('Failed to factory reset', 'error');
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // ALERTS
+        // ============================================
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

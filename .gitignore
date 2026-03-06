@@ -1,0 +1,13 @@
+node_modules
+.env
+.claude/
+.mcp.json
+
+# Employee data (contains real names)
+employees.csv
+employees.txt
+new-data.txt
+avatar_map.js
+
+# Avatar sprites (contains real employee images)
+assets/pixel_art_no_bg/

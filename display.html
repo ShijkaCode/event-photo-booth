@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>❄️ Party Photo Display - Event Screen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pixel-blue: #4a90d9;
+            --pixel-light-blue: #87ceeb;
+            --pixel-dark-blue: #0a1628;
+            --pixel-white: #f0f8ff;
+            --pixel-gold: #ffd700;
+            --pixel-red: #e74c3c;
+            --pixel-green: #27ae60;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 30%, #0d2137 70%, #061018 100%);
+            min-height: 100vh;
+            color: var(--pixel-white);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background Stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Snowfall */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: rgba(255,255,255,0.8);
+            animation: snowfall linear infinite;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        @keyframes snowfall {
+            0% { 
+                transform: translateY(-100px) rotate(0deg) translateX(0); 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(100vh) rotate(360deg) translateX(50px); 
+                opacity: 0.3;
+            }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 30px;
+            text-align: center;
+            z-index: 100;
+            background: linear-gradient(180deg, rgba(10,22,40,0.95) 0%, transparent 100%);
+        }
+
+        .header h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 2.5rem;
+            color: var(--pixel-gold);
+            text-shadow: 
+                4px 4px 0 var(--pixel-dark-blue),
+                -2px -2px 0 var(--pixel-light-blue),
+                0 0 30px rgba(255,215,0,0.5);
+            animation: titlePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.02); filter: brightness(1.2); }
+        }
+
+        .header .subtitle {
+            font-size: 2rem;
+            margin-top: 10px;
+            color: var(--pixel-light-blue);
+            letter-spacing: 5px;
+        }
+
+        /* Photo Counter */
+        .photo-counter {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            background: rgba(0,0,0,0.7);
+            padding: 20px 30px;
+            border: 4px solid var(--pixel-gold);
+            z-index: 100;
+            text-align: center;
+        }
+
+        .counter-number {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 3rem;
+            color: var(--pixel-gold);
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        .counter-label {
+            font-size: 1.5rem;
+            color: var(--pixel-light-blue);
+            margin-top: 5px;
+        }
+
+        /* Photo Display Area */
+        .photo-display {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        /* Individual Photo Card */
+        .photo-card {
+            position: absolute;
+            background: var(--pixel-dark-blue);
+            border: 2px solid var(--pixel-white);
+            box-shadow: 
+                8px 8px 0 0 rgba(0,0,0,0.5),
+                0 0 40px rgba(255,215,0,0.3),
+                inset 0 0 20px rgba(255,255,255,0.1);
+            padding: 8px;
+            animation: photoPopIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transition: all 0.3s ease;
+            transform-origin: center center;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 999999 !important;
+            box-shadow: 
+                12px 12px 0 0 rgba(0,0,0,0.5),
+                0 0 60px rgba(255,215,0,0.5);
+        }
+
+        @keyframes photoPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(-180deg);
+            }
+            50% {
+                transform: scale(1.2) rotate(10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(var(--rotation, 0deg));
+            }
+        }
+
+        .photo-card.fading-out {
+            animation: photoFadeOut 2s ease forwards;
+        }
+
+        @keyframes photoFadeOut {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) rotate(180deg);
+            }
+        }
+
+        .photo-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            image-rendering: auto;
+        }
+
+        .photo-info {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .photo-photographer {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            color: var(--pixel-gold);
+            white-space: nowrap;
+        }
+
+        .photo-tags {
+            font-size: 1rem;
+            color: var(--pixel-light-blue);
+            white-space: nowrap;
+        }
+
+        .photo-time {
+            display: none;
+        }
+
+        /* Decorative Elements */
+        .decoration {
+            position: fixed;
+            font-size: 5rem;
+            animation: floatDecoration 4s ease-in-out infinite;
+            z-index: 3;
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.3));
+        }
+
+        @keyframes floatDecoration {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 50;
+        }
+
+        .empty-state.hidden {
+            display: none;
+        }
+
+        .empty-emoji {
+            font-size: 8rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        .empty-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--pixel-gold);
+            margin-top: 30px;
+            line-height: 2;
+        }
+
+        .empty-subtext {
+            font-size: 2rem;
+            color: var(--pixel-light-blue);
+            margin-top: 20px;
+        }
+
+        /* QR Code Display */
+        .qr-display {
+            position: fixed;
+            bottom: 30px;
+            left: 40px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            text-align: center;
+        }
+
+        .qr-display img {
+            width: 120px;
+            height: 120px;
+        }
+
+        .qr-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+            color: var(--pixel-dark-blue);
+            margin-top: 10px;
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border: 4px solid var(--pixel-green);
+            z-index: 100;
+            min-width: 300px;
+        }
+
+        .leaderboard-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            color: var(--pixel-green);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 1.3rem;
+        }
+
+        .leaderboard-rank {
+            width: 30px;
+            text-align: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+        }
+
+        .leaderboard-rank.gold { color: #ffd700; }
+        .leaderboard-rank.silver { color: #c0c0c0; }
+        .leaderboard-rank.bronze { color: #cd7f32; }
+
+        .leaderboard-name {
+            flex: 1;
+        }
+
+        .leaderboard-score {
+            color: var(--pixel-gold);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+        }
+
+        /* Party Mode Effects */
+        .party-burst {
+            position: fixed;
+            pointer-events: none;
+            z-index: 200;
+            font-size: 3rem;
+            animation: burst 1s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% {
+                opacity: 1;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5) rotate(180deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(2) rotate(360deg) translateY(-100px);
+            }
+        }
+
+        /* Pixel Grid Overlay */
+        .pixel-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Timer Display */
+        .photo-timer {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--pixel-red);
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+            padding: 5px 8px;
+            border-radius: 50%;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        /* Spotlight Overlay for New Photos */
+        .spotlight-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: spotlightFadeIn 0.5s ease;
+        }
+
+        .spotlight-overlay.fade-out {
+            animation: spotlightFadeOut 0.5s ease forwards;
+        }
+
+        @keyframes spotlightFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes spotlightFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .spotlight-card {
+            background: var(--pixel-dark-blue);
+            border: 8px solid var(--pixel-gold);
+            padding: 20px;
+            max-width: 600px;
+            animation: spotlightPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 0 100px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes spotlightPop {
+            0% { transform: scale(0) rotate(-10deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .spotlight-badge {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--pixel-gold);
+            text-align: center;
+            margin-bottom: 15px;
+            animation: badgePulse 0.5s ease infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .spotlight-card img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .spotlight-info {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .spotlight-photographer {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1rem;
+            color: var(--pixel-gold);
+            margin-bottom: 8px;
+        }
+
+        .spotlight-tags {
+            font-size: 1.5rem;
+            color: var(--pixel-light-blue);
+        }
+
+        /* Queue Info */
+        .queue-info {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border: 2px solid var(--pixel-light-blue);
+            font-size: 1.2rem;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="pixel-grid"></div>
+    <div class="stars" id="stars"></div>
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <!-- Decorations -->
+    <div class="decoration" style="top: 15%; left: 5%; animation-delay: 0s;">🎄</div>
+    <div class="decoration" style="top: 60%; left: 3%; animation-delay: 1s;">🎁</div>
+    <div class="decoration" style="top: 30%; right: 4%; animation-delay: 0.5s;">⭐</div>
+    <div class="decoration" style="bottom: 20%; right: 6%; animation-delay: 1.5s;">❄️</div>
+    <div class="decoration" style="top: 70%; left: 8%; animation-delay: 2s;">🦌</div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>❄️ WINTER PARTY PHOTOS ❄️</h1>
+        <div class="subtitle">NEW YEAR'S EVE 2025</div>
+    </header>
+
+    <!-- Photo Counter -->
+    <div class="photo-counter">
+        <div class="counter-number" id="photoCount">0</div>
+        <div class="counter-label">PHOTOS</div>
+    </div>
+
+    <!-- Coverage Display (Bottom Left) -->
+    <div class="qr-display" style="left: 40px; right: auto;">
+        <div style="padding: 20px; text-align: center; background: var(--pixel-dark-blue); border: 3px solid var(--pixel-gold);">
+            <div style="font-family: 'Press Start 2P', cursive; font-size: 2rem; color: var(--pixel-gold);" id="coverageRate">0%</div>
+            <div class="qr-text" style="color: var(--pixel-white); margin-top: 10px;">COVERAGE</div>
+        </div>
+    </div>
+
+    <!-- QR Code Display (Bottom Right) -->
+    <div class="qr-display" style="right: 40px; left: auto;">
+        <div style="padding: 10px; text-align: center; background: white; border: 3px solid var(--pixel-gold);">
+            <img id="displayQrImage" style="width: 120px; height: 120px; display: block;" alt="Scan to Join">
+            <div class="qr-text" style="color: var(--pixel-dark-blue); margin-top: 5px;">SCAN TO JOIN</div>
+        </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <!-- <div class="leaderboard">
+        <div class="leaderboard-title">🏆 TOP NETWORKERS</div>
+        <div id="leaderboardList">
+            <div class="leaderboard-item">
+                <span class="leaderboard-rank gold">1</span>
+                <span class="leaderboard-name">Waiting...</span>
+                <span class="leaderboard-score">-</span>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- Photo Display Area -->
+    <div class="photo-display" id="photoDisplay"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+        <div class="empty-emoji">📸</div>
+        <div class="empty-text">WAITING FOR PHOTOS...</div>
+        <div class="empty-subtext">Scan the QR code to join the party!</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        // ============================================
+        // CONFIGURATION - Optimized for 55" TV (1920x1080 or 4K)
+        // ============================================
+        const CONFIG = {
+            maxPhotosOnScreen: 25,          // Max photos visible at once
+            photoDisplayDuration: 5 * 60 * 1000, // Default 5 minutes
+            checkQueueInterval: 2000,       // Check queue every 2 seconds
+            photoSizes: [
+                { width: 180, height: 'auto' },
+                { width: 200, height: 'auto' },
+                { width: 160, height: 'auto' }
+            ]
+        };
+
+        // ============================================
+        // STATE
+        // ============================================
+        const STATE = {
+            displayedPhotos: new Map(),     // Currently on screen (Map<id, photo>)
+            completedPhotos: new Set(),     // Photos that finished display (don't show again immediately)
+            pendingQueue: [],               // Photos waiting to be displayed
+            allPhotos: [],                  // All photos from database
+            totalPhotoCount: 0,
+            currentZIndex: 100,             // Track stacking order
+            employees: []                   // List of all employees
+        };
+
+        const socket = io({
+            transports: ['websocket', 'polling']
+        });
+
+        // Connection debugging
+        socket.on('connect', () => {
+            console.log('✅ Socket.IO connected!', socket.id);
+        });
+
+        socket.on('connect_error', (error) => {
+            console.error('❌ Socket.IO connection error:', error);
+        });
+
+        socket.on('disconnect', (reason) => {
+            console.log('⚠️ Socket.IO disconnected:', reason);
+        });
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async function() {
+            createStars();
+            createSnowflakes();
+            await loadSettings();
+            await loadPhotosFromSupabase();
+            await loadQrCode();
+            startQueueProcessor();
+            startLeaderboardRefresh();
+        });
+
+        async function loadSettings() {
+            try {
+                const settings = await supabaseClient.getSettings();
+                // display_time is in minutes from admin, convert to ms
+                const displayTimeMinutes = settings.display_time || 5;
+                CONFIG.photoDisplayDuration = displayTimeMinutes * 60 * 1000;
+                console.log(`⚙️ Display time set to ${displayTimeMinutes} minutes`);
+            } catch (err) {
+                console.error('Failed to load settings, using defaults:', err);
+            }
+        }
+
+        async function loadQrCode() {
+            try {
+                const settings = await supabaseClient.getSettings();
+                const qrImageUrl = settings.qr_code_url;
+                const boothUrl = settings.booth_url; // Keep fallback support if needed
+
+                const img = document.getElementById('displayQrImage');
+                if (!img) return;
+
+                if (qrImageUrl) {
+                    // Direct image URL from manual upload
+                    img.src = qrImageUrl;
+                } else if (boothUrl) {
+                    // Fallback: Generate from URL text
+                    try {
+                        const dataUrl = await QRCode.toDataURL(boothUrl, {
+                            width: 120,
+                            margin: 1,
+                            color: { dark: '#000', light: '#fff' }
+                        });
+                        img.src = dataUrl;
+                    } catch (error) {
+                        console.error('QR generation error:', error);
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load QR code:', err);
+            }
+        }
+
+        async function loadPhotosFromSupabase() {
+            try {
+                // Load employees for coverage calculation
+                STATE.employees = await supabaseClient.getEmployees();
+                console.log('👥 Loaded', STATE.employees.length, 'employees from Supabase');
+
+                const photos = await supabaseClient.getPhotos();
+                STATE.allPhotos = photos;
+                STATE.totalPhotoCount = photos.length;
+
+                console.log('📦 Loaded', photos.length, 'photos from Supabase');
+
+                // Filter for queued photos only for the live pending queue
+                // Photos with 'displaying' or 'completed' status are kept in allPhotos for recycling
+                const queuedPhotos = photos.filter(p => p.display_status === 'queued' || !p.display_status);
+                
+                queuedPhotos.forEach(photo => {
+                    if (!STATE.pendingQueue.find(p => p.id === photo.id)) {
+                        STATE.pendingQueue.push(photo);
+                    }
+                });
+
+                updatePhotoCount();
+                updateCoverageRate();
+                updateQueueStatus();
+
+                // Display initial batch immediately
+                processQueue();
+
+                // Update leaderboard
+                const leaderboard = await supabaseClient.getLeaderboard();
+                updateLeaderboardFromArray(leaderboard);
+
+            } catch (err) {
+                console.error('Failed to load photos from Supabase:', err);
+            }
+        }
+
+        function startLeaderboardRefresh() {
+            // Refresh leaderboard every 30 seconds
+            setInterval(async () => {
+                try {
+                    const leaderboard = await supabaseClient.getLeaderboard();
+                    updateLeaderboardFromArray(leaderboard);
+                } catch (err) {
+                    console.error('Leaderboard refresh failed:', err);
+                }
+            }, 30000);
+        }
+
+        // ============================================
+        // SOCKET.IO LISTENERS (for real-time new photos)
+        // ============================================
+        socket.on('photo-added', async (photo) => {
+            console.log('📸 New photo notification via Socket.IO');
+            try {
+                // Fetch full details to ensure we have everything
+                const photos = await supabaseClient.getPhotos();
+                STATE.allPhotos = photos; // Update global list
+                STATE.totalPhotoCount = photos.length;
+                updatePhotoCount();
+                updateCoverageRate();
+
+                const newPhoto = photos.find(p => p.id === photo.id);
+                
+                if (newPhoto && 
+                    !STATE.pendingQueue.find(q => q.id === newPhoto.id) &&
+                    !STATE.displayedPhotos.has(newPhoto.id) &&
+                    !STATE.completedPhotos.has(newPhoto.id)) {
+
+                    // Add to queue first
+                    STATE.pendingQueue.push(newPhoto);
+                    updateQueueStatus();
+                    
+                    // Trigger processQueue immediately to see if we can fit it
+                    processQueue();
+                }
+            } catch (err) {
+                console.error('Failed to fetch new photo:', err);
+            }
+        });
+
+        socket.on('photo-deleted', (photoId) => {
+            console.log('Photo deleted');
+            fadeOutPhoto(photoId);
+            STATE.pendingQueue = STATE.pendingQueue.filter(p => p.id !== photoId);
+            STATE.allPhotos = STATE.allPhotos.filter(p => p.id !== photoId);
+            STATE.completedPhotos.delete(photoId);
+            STATE.totalPhotoCount = STATE.allPhotos.length;
+            updatePhotoCount();
+            updateCoverageRate();
+        });
+
+        socket.on('event-reset', () => {
+            console.log('Event reset');
+            document.getElementById('photoDisplay').innerHTML = '';
+            STATE.displayedPhotos.clear();
+            STATE.completedPhotos.clear();
+            STATE.pendingQueue = [];
+            STATE.allPhotos = [];
+            STATE.totalPhotoCount = 0;
+            updatePhotoCount();
+            updateCoverageRate();
+            updateLeaderboardFromArray([]);
+            document.getElementById('emptyState').classList.remove('hidden');
+        });
+
+        socket.on('settings-updated', (settings) => {
+            console.log('⚙️ Settings updated:', settings);
+            if (settings.displayTime) {
+                CONFIG.photoDisplayDuration = settings.displayTime * 60 * 1000;
+            }
+            if (settings.qr_code_url) {
+                const img = document.getElementById('displayQrImage');
+                if (img) img.src = settings.qr_code_url;
+            } else if (settings.booth_url) {
+                // Fallback if URL text changes but no image uploaded
+                const img = document.getElementById('displayQrImage');
+                if (img && !img.src.includes('storage')) { // Only overwrite if not using an uploaded image (uploaded images are in storage)
+                     QRCode.toDataURL(settings.booth_url, { width: 120, margin: 1, color: { dark: '#000', light: '#fff' } })
+                        .then(url => img.src = url)
+                        .catch(console.error);
+                }
+            }
+        });
+
+
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const flakes = ['❄', '❅', '❆', '✧', '✦', '•'];
+            
+            for (let i = 0; i < 80; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                flake.style.animationDelay = Math.random() * 10 + 's';
+                flake.style.fontSize = (Math.random() * 15 + 8) + 'px';
+                container.appendChild(flake);
+            }
+        }
+
+        // ============================================
+        // COLLISION DETECTION
+        // ============================================
+        function checkOverlap(x, y, width, height) {
+            const positions = Array.from(STATE.displayedPhotos.values()).map(p => p.position).filter(Boolean);
+            const buffer = 20; // minimum spacing between photos
+
+            for (const pos of positions) {
+                if (x < pos.x + pos.width + buffer &&
+                    x + width + buffer > pos.x &&
+                    y < pos.y + pos.height + buffer &&
+                    y + height + buffer > pos.y) {
+                    return true; // Overlap detected
+                }
+            }
+            return false; // No overlap
+        }
+
+        function findFreePosition(width, height) {
+            const maxX = window.innerWidth - width - 100;
+            const maxY = window.innerHeight - 400;
+            const minX = 150;
+            const minY = 180;
+            const maxAttempts = 50;
+
+            // Try to find a non-overlapping position
+            for (let i = 0; i < maxAttempts; i++) {
+                const x = Math.random() * (maxX - minX) + minX;
+                const y = Math.random() * (maxY - minY) + minY;
+
+                if (!checkOverlap(x, y, width, height)) {
+                    return { x, y };
+                }
+            }
+
+            // If no free position found after max attempts, allow overlap
+            return {
+                x: Math.random() * (maxX - minX) + minX,
+                y: Math.random() * (maxY - minY) + minY
+            };
+        }
+
+        // ============================================
+        // QUEUE PROCESSOR SYSTEM
+        // ============================================
+        function startQueueProcessor() {
+            // Check the queue periodically and fill empty slots
+            setInterval(() => {
+                processQueue();
+            }, CONFIG.checkQueueInterval);
+        }
+
+        function processQueue() {
+            // Calculate how many more we can fit
+            // STATE.displayedPhotos contains BOTH fully visible and currently-animating-in photos
+            const slotsAvailable = CONFIG.maxPhotosOnScreen - STATE.displayedPhotos.size;
+            
+            if (slotsAvailable <= 0) {
+                return; // Screen is full
+            }
+
+            // 1. FILL SLOTS FROM PENDING QUEUE (New live photos)
+            // Take as many as we can fit
+            let filledCount = 0;
+            
+            while (filledCount < slotsAvailable && STATE.pendingQueue.length > 0) {
+                const photo = STATE.pendingQueue.shift(); // Take from front of queue
+                
+                if (photo && !STATE.displayedPhotos.has(photo.id)) {
+                    // New photos get spotlight
+                    spotlightNewPhoto(photo);
+                    displayPhoto(photo, filledCount * 500, CONFIG.photoDisplayDuration, false);
+                    
+                    // Mark as displaying in DB
+                    supabaseClient.updatePhotoStatus(photo.id, 'displaying').catch(console.error);
+                    
+                    filledCount++;
+                }
+            }
+
+            // 2. RECYCLING: If still have space and queue is empty, fill with random historical photos
+            if (filledCount < slotsAvailable && 
+                STATE.pendingQueue.length === 0 && 
+                STATE.allPhotos.length > 0) {
+                
+                // Find candidates that are NOT currently displayed
+                const candidates = STATE.allPhotos.filter(p => !STATE.displayedPhotos.has(p.id));
+                
+                if (candidates.length > 0) {
+                    const remainingSlots = slotsAvailable - filledCount;
+                    // Shuffle candidates
+                    const shuffled = [...candidates].sort(() => 0.5 - Math.random());
+                    
+                    for (let i = 0; i < Math.min(remainingSlots, shuffled.length); i++) {
+                        displayPhoto(shuffled[i], (filledCount + i) * 500, CONFIG.photoDisplayDuration, true);
+                    }
+                }
+            }
+
+            // Update empty state
+            if (STATE.displayedPhotos.size === 0 && STATE.pendingQueue.length === 0 && STATE.allPhotos.length === 0) {
+                document.getElementById('emptyState').classList.remove('hidden');
+            } else {
+                document.getElementById('emptyState').classList.add('hidden');
+            }
+
+            updateQueueStatus();
+        }
+
+        function spotlightNewPhoto(photo) {
+            // Create spotlight overlay for new photo
+            const spotlight = document.createElement('div');
+            spotlight.className = 'spotlight-overlay';
+            const spotlightPhotographer = (photo.photographer_name || 'Unknown').split(' ')[0];
+            const spotlightTagged = photo.tagged_employees?.map(e => e.name.split(' ')[0]).join(', ') || '';
+            spotlight.innerHTML = `
+                <div class="spotlight-card">
+                    <div class="spotlight-badge">NEW PHOTO!</div>
+                    <img src="${photo.image_path}" alt="New photo">
+                    <div class="spotlight-info">
+                        <div class="spotlight-photographer">📸${spotlightPhotographer}</div>
+                        <div class="spotlight-tags">
+                            with ${spotlightTagged}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(spotlight);
+            createPartyBurst(window.innerWidth / 2, window.innerHeight / 2);
+
+            // Remove spotlight after 5 seconds
+            setTimeout(() => {
+                spotlight.classList.add('fade-out');
+                setTimeout(() => spotlight.remove(), 500);
+            }, 5000);
+        }
+
+        function updateQueueStatus() {
+            const queueInfo = document.getElementById('queueInfo');
+            if (queueInfo) {
+                const showing = STATE.displayedPhotos.size;
+                const queued = STATE.pendingQueue.length;
+                queueInfo.textContent = `Showing ${showing} | Queued ${queued}`;
+            }
+        }
+
+        // ============================================
+        // DISPLAY PHOTO
+        // ============================================
+        function displayPhoto(photo, delay = 0, duration = CONFIG.photoDisplayDuration, isRecycled = false) {
+            // 1. Calculate position synchronously to reserve space immediately
+            const size = CONFIG.photoSizes[Math.floor(Math.random() * CONFIG.photoSizes.length)];
+            const estimatedHeight = size.width + 50; 
+            const position = findFreePosition(size.width, estimatedHeight);
+            
+            // Assign position to photo object
+            photo.position = {
+                x: position.x,
+                y: position.y,
+                width: size.width,
+                height: estimatedHeight
+            };
+
+            // 2. Add to displayedPhotos map IMMEDIATELY to prevent re-selection
+            STATE.displayedPhotos.set(photo.id, photo);
+
+            // 3. Create DOM element after delay (visual staggering)
+            setTimeout(() => {
+                const display = document.getElementById('photoDisplay');
+                const emptyState = document.getElementById('emptyState');
+
+                emptyState.classList.add('hidden');
+
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                if (isRecycled) card.classList.add('recycled'); 
+                card.id = `photo-${photo.id}`;
+
+                const rotation = (Math.random() - 0.5) * 20;
+
+                card.style.cssText = `
+                    left: ${position.x}px;
+                    top: ${position.y}px;
+                    width: ${size.width}px;
+                    --rotation: ${rotation}deg;
+                    transform: rotate(${rotation}deg);
+                    z-index: ${STATE.currentZIndex++};
+                    ${isRecycled ? 'border-color: rgba(255,255,255,0.6); opacity: 0.9;' : ''}
+                `;
+
+                // Use image_path from Supabase or imageData/imageUrl from Socket.IO
+                const imageSrc = photo.image_path || photo.imageData || photo.imageUrl;
+                const fullPhotographerName = photo.photographer_name || photo.photographer?.name || 'Unknown';
+                const photographerName = fullPhotographerName.split(' ')[0]; // First name only
+                const taggedNames = photo.tagged_employees?.map(e => e.name.split(' ')[0]).join(', ') || ''; // First names only
+                const timestamp = photo.created_at || photo.timestamp;
+
+                // Calculate initial time remaining in minutes
+                const totalMinutes = Math.ceil(duration / 60000);
+
+                // Badge for recycled
+                const badgeHtml = isRecycled 
+                    ? `<div style="position:absolute; top:-10px; left:-10px; background:var(--pixel-blue); color:white; padding:5px; font-size:0.6rem; transform:rotate(-10deg); z-index:100; border:2px solid white;">↺ REPLAY</div>`
+                    : `<div class="photo-timer" id="timer-${photo.id}">${totalMinutes}m</div>`;
+
+                card.innerHTML = `
+                    ${badgeHtml}
+                    <img src="${imageSrc}" alt="Party photo" loading="lazy">
+                    <div class="photo-info">
+                        <div class="photo-photographer">📸${photographerName}</div>
+                        <div class="photo-time">${formatTime(timestamp)}</div>
+                    </div>
+                `;
+
+                display.appendChild(card);
+
+                if (!isRecycled) {
+                    createPartyBurst(position.x + size.width / 2, position.y);
+                }
+
+                // Start countdown timer if not recycled
+                let timerInterval = null;
+                if (!isRecycled) {
+                    let remainingMs = duration;
+                    timerInterval = setInterval(() => {
+                        remainingMs -= 60000; // Decrease by 1 minute
+                        const remainingMinutes = Math.ceil(remainingMs / 60000);
+                        const timerEl = document.getElementById(`timer-${photo.id}`);
+                        if (timerEl && remainingMinutes > 0) {
+                            timerEl.textContent = `${remainingMinutes}m`;
+                        } else {
+                            clearInterval(timerInterval);
+                        }
+                    }, 60000); // Update every minute
+                }
+
+                // Auto-remove photo after display duration
+                // NOTE: duration starts counting from when it appears, not when reserved
+                setTimeout(() => {
+                    if (timerInterval) clearInterval(timerInterval);
+                    fadeOutPhoto(photo.id);
+                }, duration);
+
+            }, delay);
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // ============================================
+        // PARTY EFFECTS
+        // ============================================
+        function createPartyBurst(x, y) {
+            const emojis = ['🎉', '✨', '⭐', '🎊', '❄️', '🎄'];
+            
+            for (let i = 0; i < 6; i++) {
+                const burst = document.createElement('div');
+                burst.className = 'party-burst';
+                burst.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                burst.style.left = (x + (Math.random() - 0.5) * 100) + 'px';
+                burst.style.top = (y + (Math.random() - 0.5) * 100) + 'px';
+                document.body.appendChild(burst);
+                
+                setTimeout(() => burst.remove(), 1000);
+            }
+        }
+
+        // ============================================
+        // CLEANUP
+        // ============================================
+        function fadeOutPhoto(id) {
+            const card = document.getElementById(`photo-${id}`);
+            if (card) {
+                card.classList.add('fading-out');
+                setTimeout(() => {
+                    card.remove();
+                    STATE.displayedPhotos.delete(id);
+                    STATE.completedPhotos.add(id); // Mark as completed - won't show again
+                    updatePhotoCount();
+                    updateQueueStatus();
+
+                    // Process queue to fill the empty slot
+                    processQueue();
+                }, 2000);
+            }
+        }
+
+        // ============================================
+        // LEADERBOARD
+        // ============================================
+        function updateLeaderboardFromArray(leaderboardArray) {
+            const list = document.getElementById('leaderboardList');
+
+            if (!leaderboardArray || leaderboardArray.length === 0) {
+                if (list) {
+                    list.innerHTML = `
+                        <div class="leaderboard-item">
+                            <span class="leaderboard-rank">-</span>
+                            <span class="leaderboard-name">Waiting for photos...</span>
+                            <span class="leaderboard-score">-</span>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            const top5 = leaderboardArray.slice(0, 5);
+
+            if (list) {
+                list.innerHTML = top5.map((entry, index) => {
+                    const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : '';
+                    return `
+                        <div class="leaderboard-item">
+                            <span class="leaderboard-rank ${rankClass}">${index + 1}</span>
+                            <span class="leaderboard-name">${entry.avatar || '👤'} ${entry.name}</span>
+                            <span class="leaderboard-score">${entry.count} 📸</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updatePhotoCount() {
+            document.getElementById('photoCount').textContent = STATE.totalPhotoCount;
+        }
+
+        function updateCoverageRate() {
+            // Calculate how many unique employees have taken photos
+            const photographers = new Set(
+                STATE.allPhotos.map(p => p.photographer_id || p.photographer?.id).filter(Boolean)
+            );
+
+            const rate = STATE.employees.length > 0
+                ? Math.round((photographers.size / STATE.employees.length) * 100)
+                : 0;
+
+            document.getElementById('coverageRate').textContent = rate + '%';
+        }
+
+        // ============================================
+        // FULLSCREEN (Press F for fullscreen)
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
